@@ -4,71 +4,73 @@
 
 <h1>Transcribe Studio</h1>
 
-<p><strong>Drop in a recording, get back a transcript. Chinese, English, or both.</strong></p>
+<p><strong>拖入录音，拿回稿子。中文、英文、中英混说都行。</strong></p>
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![WhisperX](https://img.shields.io/badge/WhisperX-large--v3-E8633A?style=for-the-badge&logo=openai&logoColor=white)
 ![CUDA](https://img.shields.io/badge/CUDA-GPU-76B900?style=for-the-badge&logo=nvidia&logoColor=white)
 
-**English** · [简体中文](docs/i18n/README.zh.md)
+**简体中文** · [English](docs/i18n/README.en.md)
 
 </div>
 
-## Screenshots
+## 截图
 
 <table>
 <tr>
-<td width="50%"><p align="center"><strong>Drag &amp; drop to start</strong></p><img src="docs/assets/home.png" alt="Upload page" /></td>
-<td width="50%"><p align="center"><strong>Read along with synced playback</strong></p><img src="docs/assets/transcript.png" alt="Transcript view" /></td>
+<td width="50%"><p align="center"><strong>拖进来就开始</strong></p><img src="docs/assets/home.png" alt="上传页" /></td>
+<td width="50%"><p align="center"><strong>边听边看，逐句高亮</strong></p><img src="docs/assets/transcript.png" alt="稿子页" /></td>
 </tr>
 <tr>
-<td width="50%"><p align="center"><strong>Live progress</strong></p><img src="docs/assets/progress.png" alt="Progress view" /></td>
-<td width="50%"><p align="center"><strong>Dark mode &amp; export</strong></p><img src="docs/assets/transcript-dark.png" alt="Dark mode with export menu" /></td>
+<td width="50%"><p align="center"><strong>实时进度</strong></p><img src="docs/assets/progress.png" alt="进度" /></td>
+<td width="50%"><p align="center"><strong>深色模式与导出</strong></p><img src="docs/assets/transcript-dark.png" alt="深色模式" /></td>
 </tr>
 </table>
 
-## Features
+## 功能
 
-- **Chinese / English / mixed.** The language is detected for every ~6 s piece of speech, so meetings that switch between 中文 and English keep both languages.
-- **Speaker labels.** Speakers are identified automatically, and you can rename them. Exported files use the new names.
-- **Online view.** Click a sentence to play from that point. The current sentence is highlighted during playback. You can also search the transcript.
-- **Downloads.** Word, TXT, Markdown, SRT, VTT and JSON.
-- **Runs locally.** Everything runs on your own GPU. No cloud API is used.
+- **中文 / 英文 / 中英混说**：每段约 6 秒的语音单独判断语言，中英来回切换的会议两种语言都能保留。
+- **区分说话人**：自动识别不同的说话人，名字可以改，导出的文件会用新名字。
+- **在线查看**：点任意一句就从那里开始播放，播放时当前句子会高亮，也可以搜索稿子内容。
+- **下载**：Word、TXT、Markdown、SRT、VTT、JSON。
+- **本地运行**：全部在自己的 GPU 上跑，不调用任何云端 API。
 
-## Installation
+## 安装
 
-You need Python 3.12, `ffmpeg`, and an NVIDIA GPU (8 GB is enough).
+需要 Python 3.12、`ffmpeg` 和一块 NVIDIA 显卡（8 GB 显存就够）。
 
 ```bash
 git clone git@github.com:sharlec/audio_transcribe.git && cd audio_transcribe
 uv venv -p 3.12 .venv
 uv pip install -p .venv/bin/python -r requirements.txt
-./run.sh        # open http://localhost:8765
+./run.sh        # 打开 http://localhost:8765
 ```
 
-Speaker labels need a HuggingFace token. Accept the terms of [pyannote/speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1), then run `huggingface-cli login` once. The first job downloads about 5 GB of models.
+区分说话人需要 HuggingFace token：先在 [pyannote/speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) 页面同意使用条款，然后运行一次 `huggingface-cli login`。第一次运行会下载约 5 GB 的模型。
 
-## How to Use
+## 使用指南
 
-1. **Upload.** Open `http://localhost:8765` and drag one or more audio or video files onto the page.
-2. **Choose options** (before uploading):
-   - **Language**: *Auto* handles Chinese, English, and mixed recordings. Pick 中文 or English if you already know the language.
-   - **Speakers**: turn speaker labels on or off. If you know how many people are speaking, set the number. This improves accuracy.
-3. **Wait.** The progress page shows each stage. You can leave the page; every job stays in the sidebar history.
-4. **Read and fix.** Click any sentence to hear it. Click a speaker's name (for example "说话人 1") to rename them.
-5. **Download.** Click **下载 / Download** and pick a format. Use the switch at the bottom of the menu to include or leave out timestamps.
+1. **上传**：打开 `http://localhost:8765`，把一个或多个音频 / 视频文件拖进页面。
+2. **选择选项**（在上传之前设置）：
+   - **语言**：选「自动识别」可以处理中文、英文和中英混说；如果已经知道是哪种语言，直接选「中文」或「English」。
+   - **区分说话人**：可以开或关。知道有几个人说话的话，把人数设上，结果会更准。
+3. **等待**：进度页会显示当前进行到哪一步。可以离开这个页面，所有任务都保存在左侧的历史记录里。
+4. **查看和修改**：点任意一句可以听原声；点说话人名字（比如「说话人 1」）可以改名。
+5. **下载**：点「下载」，选一种格式。菜单底部的开关控制稿子里带不带时间戳。
 
-Shortcuts on the transcript page: `Space` play/pause, `←` / `→` skip back/forward 5 s, `Enter` in the search box jumps to the next match.
+界面语言：左下角的「中 / EN」按钮可以切换中英文界面，默认中文。导出的稿子会跟随界面语言（比如「说话人 1」/「Speaker 1」）。
 
-Command line, without the UI:
+稿子页的快捷键：`空格` 播放 / 暂停，`←` / `→` 后退 / 前进 5 秒，搜索框里按 `Enter` 跳到下一个匹配。
+
+不用界面、直接走命令行：
 
 ```bash
 .venv/bin/python transcribe.py meeting.m4a --speakers 2 --formats txt,docx
 ```
 
-Optional settings (model, GPU, port) are listed in [`.env.example`](.env.example).
+其他可选设置（模型、GPU、端口）见 [`.env.example`](.env.example)。
 
-## Known Issues
+## 已知问题
 
-- Long Chinese recordings are slow to transcribe ([#1](https://github.com/sharlec/audio_transcribe/issues/1)).
-- There is no cancel button yet. To stop a running job, stop the server.
+- 长中文录音转写比较慢（[#1](https://github.com/sharlec/audio_transcribe/issues/1)）。
+- 还没有取消按钮，要停止正在运行的任务只能停掉服务。

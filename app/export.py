@@ -15,7 +15,12 @@ FORMATS = {
     "docx": ("application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"),
 }
 
-LANG_NAMES = {"zh": "中文", "en": "English"}
+L = {
+    "zh": {"speaker": "说话人 {n}", "duration": "时长", "languages": "语言", "source": "来源", "colon": "：",
+           "lang": {"zh": "中文", "en": "English"}},
+    "en": {"speaker": "Speaker {n}", "duration": "Duration", "languages": "Languages", "source": "Source", "colon": ": ",
+           "lang": {"zh": "Chinese", "en": "English"}},
+}
 _CJK = re.compile(r"[　-〿一-鿿＀-￯]")
 
 
@@ -39,12 +44,12 @@ def join_text(parts: list[str]) -> str:
     return out
 
 
-def speaker_label(spk: str | None, names: dict, order: list[str]) -> str:
+def speaker_label(spk: str | None, names: dict, order: list[str], lang: str = "zh") -> str:
     if not spk:
         return ""
     if names.get(spk):
         return names[spk]
-    return f"说话人 {order.index(spk) + 1}" if spk in order else spk
+    return L[lang]["speaker"].format(n=order.index(spk) + 1) if spk in order else spk
 
 
 def paragraphs(segments: list[dict], max_gap: float = 3.0, max_len: float = 120.0) -> list[dict]:
@@ -67,11 +72,13 @@ def paragraphs(segments: list[dict], max_gap: float = 3.0, max_len: float = 120.
     return paras
 
 
-def render(fmt: str, meta: dict, result: dict, timestamps: bool = True) -> bytes:
+def render(fmt: str, meta: dict, result: dict, timestamps: bool = True, lang: str = "zh") -> bytes:
+    lang = lang if lang in L else "zh"
+    tr = L[lang]
     segs = result["segments"]
     names = meta.get("speaker_names") or {}
     order = meta.get("speakers") or []
-    label = lambda s: speaker_label(s, names, order)  # noqa: E731
+    label = lambda s: speaker_label(s, names, order, lang)  # noqa: E731
 
     if fmt == "json":
         data = {
@@ -102,15 +109,15 @@ def render(fmt: str, meta: dict, result: dict, timestamps: bool = True) -> bytes
         lines = []
         for p in paras:
             head = " ".join(x for x in [f"[{ts(p['start'])}]" if timestamps else "", label(p["speaker"])] if x)
-            lines.append(f"{head}：{p['text']}" if label(p["speaker"]) else (f"{head} {p['text']}" if head else p["text"]))
+            lines.append(f"{head}{tr['colon']}{p['text']}" if label(p["speaker"]) else (f"{head} {p['text']}" if head else p["text"]))
             lines.append("")
         return "\n".join(lines).encode("utf-8")
 
     if fmt == "md":
         lines = [f"# {meta['title']}", ""]
-        info = [f"时长 {ts(result.get('duration') or 0)}"]
+        info = [f"{tr['duration']} {ts(result.get('duration') or 0)}"]
         if result.get("languages"):
-            info.append("语言 " + " / ".join(LANG_NAMES.get(l, l) for l in result["languages"]))
+            info.append(f"{tr['languages']} " + " / ".join(tr["lang"].get(l, l) for l in result["languages"]))
         lines += [f"> {' · '.join(info)}", ""]
         for p in paras:
             who = label(p["speaker"])
@@ -133,7 +140,7 @@ def render(fmt: str, meta: dict, result: dict, timestamps: bool = True) -> bytes
         style.element.rPr.rFonts.set(qn("w:eastAsia"), "微软雅黑")
         doc.add_heading(meta["title"], level=1)
         sub = doc.add_paragraph()
-        r = sub.add_run(f"时长 {ts(result.get('duration') or 0)}    来源 {meta['filename']}")
+        r = sub.add_run(f"{tr['duration']} {ts(result.get('duration') or 0)}    {tr['source']} {meta['filename']}")
         r.font.color.rgb = RGBColor(0x88, 0x88, 0x88)
         r.font.size = Pt(9)
         for p in paras:

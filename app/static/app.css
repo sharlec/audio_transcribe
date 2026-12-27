@@ -107,7 +107,10 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .job-item .mini i { display: block; height: 100%; background: var(--accent); transition: width .4s; }
 .empty-side { color: var(--ink-3); font-size: 13px; padding: 10px; }
 
-.sys { font-size: 11.5px; color: var(--ink-3); padding: 12px 8px 0; border-top: 1px solid var(--line); display: flex; gap: 6px; align-items: center; }
+.side-foot { display: flex; align-items: center; gap: 8px; padding: 12px 4px 0 8px; border-top: 1px solid var(--line); }
+.sys { flex: 1; min-width: 0; font-size: 11.5px; color: var(--ink-3); display: flex; gap: 6px; align-items: center; }
+.ui-lang { flex-shrink: 0; padding: 2px; }
+.ui-lang button { padding: 3px 9px; font-size: 12px; }
 .sys .led { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
 
 @keyframes pulse { 50% { opacity: .35; } }

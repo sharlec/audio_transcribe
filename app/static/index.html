@@ -20,7 +20,7 @@
           </span>
           <span>
             <strong>Transcribe Studio</strong>
-            <small>WhisperX · 中英识别</small>
+            <small data-i18n="brand.sub">WhisperX · 中英识别</small>
           </span>
         </a>
         <button class="icon-btn only-mobile" id="closeSidebar" aria-label="关闭">
@@ -29,11 +29,16 @@
       </div>
       <a href="#/" class="new-btn">
         <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        新建转写
+        <span data-i18n="nav.new">新建转写</span>
       </a>
-      <div class="side-label">历史记录</div>
+      <div class="side-label" data-i18n="nav.history">历史记录</div>
       <nav class="job-list" id="jobList"></nav>
-      <div class="sys" id="sysInfo"></div>
+      <div class="side-foot">
+        <div class="sys" id="sysInfo"></div>
+        <div class="seg ui-lang" id="uiLang" aria-label="Language">
+          <button data-v="zh">中</button><button data-v="en">EN</button>
+        </div>
+      </div>
     </aside>
     <div class="scrim" id="scrim"></div>
 

@@ -132,7 +132,7 @@ def job_audio(jid: str):
 
 
 @app.get("/api/jobs/{jid}/export/{fmt}")
-def export_job(jid: str, fmt: str, timestamps: bool = True):
+def export_job(jid: str, fmt: str, timestamps: bool = True, lang: str = "zh"):
     m = _job_or_404(jid)
     if fmt not in export.FORMATS:
         raise HTTPException(400, f"不支持的格式：{fmt}")
@@ -140,7 +140,7 @@ def export_job(jid: str, fmt: str, timestamps: bool = True):
     if not res:
         raise HTTPException(409, "转写尚未完成")
     mime, ext = export.FORMATS[fmt]
-    body = export.render(fmt, m, res, timestamps=timestamps)
+    body = export.render(fmt, m, res, timestamps=timestamps, lang=lang)
     name = quote(f"{m['title']}.{ext}")
     return Response(body, media_type=mime, headers={"Content-Disposition": f"attachment; filename*=UTF-8''{name}"})
 
