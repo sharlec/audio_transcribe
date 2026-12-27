@@ -1,58 +1,74 @@
-# Audio Transcribe
+<div align="center">
 
-A local web app for turning recordings into transcripts with [WhisperX](https://github.com/m-bain/whisperX). Drag in an audio or video file. The app transcribes it, works out which parts are Chinese and which are English, labels each speaker, and lets you read the transcript in the browser with synced playback or download it.
+<img src="docs/assets/logo.svg" width="80" alt="logo" />
+
+<h1>Transcribe Studio</h1>
+
+<p><strong>Drop in a recording, get back a transcript. Chinese, English, or both.</strong></p>
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![WhisperX](https://img.shields.io/badge/WhisperX-large--v3-E8633A?style=for-the-badge&logo=openai&logoColor=white)
+![CUDA](https://img.shields.io/badge/CUDA-GPU-76B900?style=for-the-badge&logo=nvidia&logoColor=white)
+
+**English** · [简体中文](docs/i18n/README.zh.md)
+
+</div>
+
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><p align="center"><strong>Drag &amp; drop to start</strong></p><img src="docs/assets/home.png" alt="Upload page" /></td>
+<td width="50%"><p align="center"><strong>Read along with synced playback</strong></p><img src="docs/assets/transcript.png" alt="Transcript view" /></td>
+</tr>
+<tr>
+<td width="50%"><p align="center"><strong>Live progress</strong></p><img src="docs/assets/progress.png" alt="Progress view" /></td>
+<td width="50%"><p align="center"><strong>Dark mode &amp; export</strong></p><img src="docs/assets/transcript-dark.png" alt="Dark mode with export menu" /></td>
+</tr>
+</table>
 
 ## Features
 
-- **Chinese and English, including mixed recordings.** By default WhisperX detects the language once, from the first 30 seconds, and uses it for the whole file. In a mixed meeting that means English gets translated into Chinese or dropped. This app splits the speech into pieces of about 6 seconds, detects the language of each piece (choosing between zh and en), merges neighbouring pieces that share a language, and decodes and aligns each language on its own.
-- **Speaker diarization.** Uses pyannote. You can rename speakers in the UI, and exported files use the new names.
-- **Online view.** Clicking a sentence plays the audio from that point. During playback the current sentence is highlighted and the view follows it. The timeline is coloured by speaker. You can also search the transcript and change the playback speed.
-- **Export.** Word (.docx), TXT, Markdown, SRT, WebVTT and JSON (with word-level timestamps). Including timestamps is optional.
-- **Cleanup.** Collapses Whisper's repetition loops ("我需要出席，我需要出席，…") and converts traditional characters to simplified.
-- **Task queue.** Upload several files at once and they are processed one at a time on the GPU. History is kept in `data/jobs/`, and jobs left unfinished when the server restarts are queued again.
+- **Chinese / English / mixed.** The language is detected for every ~6 s piece of speech, so meetings that switch between 中文 and English keep both languages.
+- **Speaker labels.** Speakers are identified automatically, and you can rename them. Exported files use the new names.
+- **Online view.** Click a sentence to play from that point. The current sentence is highlighted during playback. You can also search the transcript.
+- **Downloads.** Word, TXT, Markdown, SRT, VTT and JSON.
+- **Runs locally.** Everything runs on your own GPU. No cloud API is used.
 
-## Quick start
+## Installation
+
+You need Python 3.12, `ffmpeg`, and an NVIDIA GPU (8 GB is enough).
 
 ```bash
+git clone git@github.com:sharlec/audio_transcribe.git && cd audio_transcribe
 uv venv -p 3.12 .venv
 uv pip install -p .venv/bin/python -r requirements.txt
-cp .env.example .env        # optional
-./run.sh                    # http://localhost:8765
+./run.sh        # open http://localhost:8765
 ```
 
-Requirements: `ffmpeg` and an NVIDIA GPU (8 GB is enough for `large-v3` with `BATCH_SIZE=8`). To run on CPU, set `DEVICE=cpu COMPUTE_TYPE=int8`.
+Speaker labels need a HuggingFace token. Accept the terms of [pyannote/speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1), then run `huggingface-cli login` once. The first job downloads about 5 GB of models.
 
-Speaker diarization needs a HuggingFace token, and you have to accept the terms of [pyannote/speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) first. Run `huggingface-cli login` once, or set `HF_TOKEN` in `.env`.
+## How to Use
 
-The first run downloads the Whisper, wav2vec2 alignment and pyannote models, about 5 GB in total.
+1. **Upload.** Open `http://localhost:8765` and drag one or more audio or video files onto the page.
+2. **Choose options** (before uploading):
+   - **Language**: *Auto* handles Chinese, English, and mixed recordings. Pick 中文 or English if you already know the language.
+   - **Speakers**: turn speaker labels on or off. If you know how many people are speaking, set the number. This improves accuracy.
+3. **Wait.** The progress page shows each stage. You can leave the page; every job stays in the sidebar history.
+4. **Read and fix.** Click any sentence to hear it. Click a speaker's name (for example "说话人 1") to rename them.
+5. **Download.** Click **下载 / Download** and pick a format. Use the switch at the bottom of the menu to include or leave out timestamps.
 
-## Command line
+Shortcuts on the transcript page: `Space` play/pause, `←` / `→` skip back/forward 5 s, `Enter` in the search box jumps to the next match.
+
+Command line, without the UI:
 
 ```bash
-.venv/bin/python transcribe.py meeting.m4a --speakers 2 --formats txt,docx,srt
+.venv/bin/python transcribe.py meeting.m4a --speakers 2 --formats txt,docx
 ```
 
-## Layout
+Optional settings (model, GPU, port) are listed in [`.env.example`](.env.example).
 
-```
-app/
-  engine.py     WhisperX pipeline: VAD → per-chunk language → decode → align → diarize
-  jobs.py       job store (data/jobs/<id>/) + single GPU worker thread
-  export.py     txt / md / srt / vtt / json / docx rendering
-  textutil.py   repetition collapse, simplified Chinese
-  main.py       FastAPI routes
-  static/       front end (vanilla HTML/CSS/JS, no build step)
-transcribe.py   CLI
-```
+## Known Issues
 
-## API
-
-| Method | Path | |
-|---|---|---|
-| POST | `/api/jobs` | multipart: `file`, `language` (auto/zh/en), `diarize`, `min_speakers`, `max_speakers` |
-| GET | `/api/jobs` | list jobs |
-| GET | `/api/jobs/{id}` | job status, plus `result` once it is done |
-| PATCH | `/api/jobs/{id}` | `{title, speaker_names}` |
-| GET | `/api/jobs/{id}/export/{fmt}?timestamps=true` | download |
-| GET | `/api/jobs/{id}/audio` | audio for playback |
-| POST | `/api/jobs/{id}/retry` · DELETE `/api/jobs/{id}` | |
+- Long Chinese recordings are slow to transcribe ([#1](https://github.com/sharlec/audio_transcribe/issues/1)).
+- There is no cancel button yet. To stop a running job, stop the server.

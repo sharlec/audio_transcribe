@@ -343,5 +343,7 @@ mark.cur { background: var(--accent); color: #fff; }
   .pctrl { grid-column: 1 / -1; justify-content: space-between; }
   .title-input { font-size: 24px; }
   .toolbar { top: 53px; }
+  .search { flex-basis: 100%; }
+  .toolbar .menu-wrap { margin-left: auto; }
 }
 .icon-btn { border: 0; background: none; padding: 6px; border-radius: 8px; }
