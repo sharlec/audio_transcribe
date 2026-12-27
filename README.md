@@ -4,7 +4,7 @@
 
 <h1>Transcribe Studio</h1>
 
-<p><strong>拖入录音，拿回稿子。中文、英文、中英混说都行。</strong></p>
+<p>基于 WhisperX 的本地语音转写工具，支持中文、英文及中英混合语音。</p>
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![WhisperX](https://img.shields.io/badge/WhisperX-large--v3-E8633A?style=for-the-badge&logo=openai&logoColor=white)
@@ -18,59 +18,69 @@
 
 <table>
 <tr>
-<td width="50%"><p align="center"><strong>拖进来就开始</strong></p><img src="docs/assets/home.png" alt="上传页" /></td>
-<td width="50%"><p align="center"><strong>边听边看，逐句高亮</strong></p><img src="docs/assets/transcript.png" alt="稿子页" /></td>
+<td width="50%"><p align="center"><strong>上传页面</strong></p><img src="docs/assets/home.png" alt="上传页面" /></td>
+<td width="50%"><p align="center"><strong>转写结果与音频回放</strong></p><img src="docs/assets/transcript.png" alt="转写结果" /></td>
 </tr>
 <tr>
-<td width="50%"><p align="center"><strong>实时进度</strong></p><img src="docs/assets/progress.png" alt="进度" /></td>
-<td width="50%"><p align="center"><strong>深色模式与导出</strong></p><img src="docs/assets/transcript-dark.png" alt="深色模式" /></td>
+<td width="50%"><p align="center"><strong>处理进度</strong></p><img src="docs/assets/progress.png" alt="处理进度" /></td>
+<td width="50%"><p align="center"><strong>深色模式与导出</strong></p><img src="docs/assets/transcript-dark.png" alt="深色模式与导出" /></td>
 </tr>
 </table>
 
 ## 功能
 
-- **中文 / 英文 / 中英混说**：每段约 6 秒的语音单独判断语言，中英来回切换的会议两种语言都能保留。
-- **区分说话人**：自动识别不同的说话人，名字可以改，导出的文件会用新名字。
-- **在线查看**：点任意一句就从那里开始播放，播放时当前句子会高亮，也可以搜索稿子内容。
-- **下载**：Word、TXT、Markdown、SRT、VTT、JSON。
-- **本地运行**：全部在自己的 GPU 上跑，不调用任何云端 API。
+- **多语言识别**：以约 6 秒的语音片段为单位检测语言（中文 / 英文），中英混合的录音按原语言分别转写。
+- **说话人分离**：基于 pyannote 标注说话人，支持重命名，导出文件使用修改后的名称。
+- **在线查看**：转写文本与音频时间轴对齐，支持点击句子定位播放、播放时高亮当前句、全文搜索。
+- **导出格式**：DOCX、TXT、Markdown、SRT、WebVTT、JSON（含逐词时间戳）。
+- **本地部署**：所有推理在本地 GPU 完成，不依赖云端服务。
 
 ## 安装
 
-需要 Python 3.12、`ffmpeg` 和一块 NVIDIA 显卡（8 GB 显存就够）。
+环境要求：
+
+- Python 3.12
+- ffmpeg
+- NVIDIA GPU，显存 ≥ 8 GB（`large-v3`，`BATCH_SIZE=8`）
 
 ```bash
 git clone git@github.com:sharlec/audio_transcribe.git && cd audio_transcribe
 uv venv -p 3.12 .venv
 uv pip install -p .venv/bin/python -r requirements.txt
-./run.sh        # 打开 http://localhost:8765
+./run.sh        # 默认地址 http://localhost:8765
 ```
 
-区分说话人需要 HuggingFace token：先在 [pyannote/speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) 页面同意使用条款，然后运行一次 `huggingface-cli login`。第一次运行会下载约 5 GB 的模型。
+说话人分离依赖 HuggingFace 上的 [pyannote/speaker-diarization-community-1](https://huggingface.co/pyannote/speaker-diarization-community-1)。使用前需在该页面接受使用条款，并通过 `huggingface-cli login` 或环境变量 `HF_TOKEN` 配置访问令牌。首次运行时会下载模型文件，约 5 GB。
 
-## 使用指南
+## 使用说明
 
-1. **上传**：打开 `http://localhost:8765`，把一个或多个音频 / 视频文件拖进页面。
-2. **选择选项**（在上传之前设置）：
-   - **语言**：选「自动识别」可以处理中文、英文和中英混说；如果已经知道是哪种语言，直接选「中文」或「English」。
-   - **区分说话人**：可以开或关。知道有几个人说话的话，把人数设上，结果会更准。
-3. **等待**：进度页会显示当前进行到哪一步。可以离开这个页面，所有任务都保存在左侧的历史记录里。
-4. **查看和修改**：点任意一句可以听原声；点说话人名字（比如「说话人 1」）可以改名。
-5. **下载**：点「下载」，选一种格式。菜单底部的开关控制稿子里带不带时间戳。
+1. **上传**：访问 `http://localhost:8765`，将音频或视频文件拖入页面，或点击选择文件。支持多文件上传，任务按顺序排队处理。
+2. **参数设置**（上传前）：
+   - **语言**：`自动识别`（中文、英文及混合语音）、`中文` 或 `English`。
+   - **说话人分离**：可开启或关闭；已知说话人数时指定人数可提高准确率。
+3. **处理**：进度页显示当前阶段及完成比例。离开页面不影响处理，任务记录保存在左侧历史列表中。
+4. **校对**：点击句子可从该位置播放；点击说话人名称可修改。
+5. **导出**：点击 `下载` 并选择格式；可在菜单中设置文本格式是否包含时间戳。
 
-界面语言：左下角的「中 / EN」按钮可以切换中英文界面，默认中文。导出的稿子会跟随界面语言（比如「说话人 1」/「Speaker 1」）。
+**界面语言**：左下角 `中 / EN` 按钮切换界面语言，默认中文。导出文件中的标签（如“说话人 1” / “Speaker 1”）与界面语言一致。
 
-稿子页的快捷键：`空格` 播放 / 暂停，`←` / `→` 后退 / 前进 5 秒，搜索框里按 `Enter` 跳到下一个匹配。
+**快捷键**（转写结果页）：
 
-不用界面、直接走命令行：
+| 按键 | 功能 |
+|---|---|
+| `Space` | 播放 / 暂停 |
+| `←` / `→` | 后退 / 前进 5 秒 |
+| `Enter`（搜索框内） | 跳转到下一个匹配 |
+
+**命令行**：
 
 ```bash
 .venv/bin/python transcribe.py meeting.m4a --speakers 2 --formats txt,docx
 ```
 
-其他可选设置（模型、GPU、端口）见 [`.env.example`](.env.example)。
+模型、设备、端口等可选配置见 [`.env.example`](.env.example)。
 
 ## 已知问题
 
-- 长中文录音转写比较慢（[#1](https://github.com/sharlec/audio_transcribe/issues/1)）。
-- 还没有取消按钮，要停止正在运行的任务只能停掉服务。
+- 长时中文音频转写耗时偏长，详见 [#1](https://github.com/sharlec/audio_transcribe/issues/1)。
+- 暂不支持取消正在运行的任务。
